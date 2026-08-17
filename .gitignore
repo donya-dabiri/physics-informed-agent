@@ -1,0 +1,16 @@
+# Virtual environment
+.venv/
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets
+.env
+
+# macOS
+.DS_Store
+
+# Generated project outputs (fully reproducible via src/agent.py or src/experiment.py)
+artifacts/

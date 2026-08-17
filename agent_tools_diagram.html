@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Physics-Informed Agent — Tools Overview</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page:       #f9f9f7;
+    --surface:    #fcfcfb;
+    --ink:        #0b0b0b;
+    --ink-2:      #52514e;
+    --ink-muted:  #898781;
+    --line:       #c3c2b7;
+    --border:     rgba(11,11,11,0.10);
+    --create:     #eb6834;
+    --create-bg:  rgba(235,104,52,0.07);
+    --diagnose:   #2a78d6;
+    --diagnose-bg:rgba(42,120,214,0.06);
+    --compare:    #1baf7a;
+    --compare-bg: rgba(27,175,122,0.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page:       #0d0d0d;
+      --surface:    #1f1f1e;
+      --ink:        #ffffff;
+      --ink-2:      #c3c2b7;
+      --ink-muted:  #898781;
+      --line:       #383835;
+      --border:     rgba(255,255,255,0.12);
+      --create:     #d95926;
+      --create-bg:  rgba(217,89,38,0.12);
+      --diagnose:   #3987e5;
+      --diagnose-bg:rgba(57,135,229,0.10);
+      --compare:    #199e70;
+      --compare-bg: rgba(25,158,112,0.12);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 40px 20px 60px;
+    background: var(--page);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+  p.subtitle {
+    text-align: center;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    margin: 0 0 40px;
+  }
+
+  /* ---- shared card look ---- */
+  .node {
+    display: inline-block;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .node h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .node p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  /* ---- pure-CSS tree connectors ---- */
+  .tree, .tree ul, .tree li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+  .tree { display: table; width: 100%; margin: 0 auto; }
+  .tree ul { display: table; width: 100%; margin-top: 34px; }
+  .tree li {
+    display: table-cell;
+    text-align: center;
+    vertical-align: top;
+    padding: 0 10px;
+  }
+  /* horizontal bar joining siblings */
+  .tree li::before {
+    content: "";
+    position: absolute;
+    top: -17px;
+    height: 1px;
+    background: var(--line);
+    left: 0; right: 0;
+  }
+  .tree li:first-child::before { left: 50%; }
+  .tree li:last-child::before { right: 50%; }
+  /* vertical stem down from parent to the bar */
+  .tree ul::before {
+    content: "";
+    position: absolute;
+    top: -17px;
+    left: 50%;
+    width: 1px;
+    height: 17px;
+    background: var(--line);
+  }
+  /* vertical stem up from each child to the bar */
+  .tree li::after {
+    content: "";
+    position: absolute;
+    top: -17px;
+    left: 50%;
+    width: 1px;
+    height: 17px;
+    background: var(--line);
+  }
+
+  .user-node .node, .agent-node .node, .storage-node .node {
+    width: 460px;
+    max-width: 90vw;
+  }
+
+  .agent-node .node h3 { font-size: 16px; }
+  .agent-loop {
+    margin-top: 10px;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: var(--page);
+  }
+  .agent-loop p { font-size: 11.5px; color: var(--ink-2); }
+  .agent-loop b { color: var(--ink); }
+
+  /* group cards (tool clusters) */
+  .group-card {
+    width: 250px;
+    max-width: 78vw;
+    border-top: 4px solid var(--accent);
+  }
+  .group-card .group-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .group-card .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    flex: none;
+  }
+  .group-card .group-label span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .tool {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tool:last-child { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+  .tool code {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .tool p { font-size: 11px; color: var(--ink-2); line-height: 1.4; }
+
+  .create   { --accent: var(--create); }
+  .diagnose { --accent: var(--diagnose); }
+  .compare  { --accent: var(--compare); }
+  .create   .node { background: var(--create-bg); }
+  .diagnose .node { background: var(--diagnose-bg); }
+  .compare  .node { background: var(--compare-bg); }
+
+  /* convergence into storage */
+  .converge {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    height: 40px;
+  }
+  .converge::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 6%; right: 6%;
+    height: 1px;
+    background: var(--line);
+  }
+  .converge::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 50%;
+    width: 1px; height: 32px;
+    background: var(--line);
+  }
+  .arrowhead {
+    width: 0; height: 0;
+    margin: 0 auto;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--line);
+    position: relative;
+    top: 30px;
+  }
+
+  .storage-wrap { display:flex; justify-content:center; }
+  .storage-note { font-size: 11px; color: var(--ink-muted); margin-top: 8px; }
+
+  /* legend */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    margin-top: 44px;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .legend .item { display: flex; align-items: center; gap: 6px; }
+  .legend .swatch { width: 10px; height: 10px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<h1>Physics-Informed Agent — Tools Overview</h1>
+<p class="subtitle">How a natural-language request turns into tool calls, experiment runs, and stored results</p>
+
+<ul class="tree">
+  <li class="user-node">
+    <div class="node">
+      <h3>You</h3>
+      <p>e.g. "Run a sine experiment", "Analyze the latest run",
+      "Find the best coarse grid size — budget: 3 new runs"</p>
+    </div>
+
+    <ul>
+      <li class="agent-node">
+        <div class="node">
+          <h3>Physics-Informed Agent (LLM)</h3>
+          <p>Chooses which tool(s) to call and in what order. Never
+          calculates a number itself — every numeric claim must come
+          from a tool. Carries the run_id forward to every diagnostic call.</p>
+          <div class="agent-loop">
+            <p>↻ <b>Goal + budget mode:</b> loops <b>Run → Diagnose → Compare</b>,
+            never exceeding the stated run budget, then recommends the best run_id.</p>
+          </div>
+        </div>
+
+        <ul>
+          <li>
+            <div class="node group-card create">
+              <div class="group-label"><span class="dot"></span><span>Create</span></div>
+              <div class="tool">
+                <code>run_burgers_experiment</code>
+                <p>Solves a fine-grid reference and a coarse-grid
+                "model" prediction; registers a brand-new run_id.</p>
+              </div>
+            </div>
+          </li>
+
+          <li>
+            <div class="node group-card diagnose">
+              <div class="group-label"><span class="dot"></span><span>Diagnose</span></div>
+              <div class="tool">
+                <code>get_prediction_error_metrics</code>
+                <p>RMSE, MAE, max error, final-time RMSE vs. the reference.</p>
+              </div>
+              <div class="tool">
+                <code>get_worst_prediction_time</code>
+                <p>Time snapshot with the largest RMSE.</p>
+              </div>
+              <div class="tool">
+                <code>get_physics_residual</code>
+                <p>PDE residual r = uₜ + u·uₓ − ν·uₓₓ, for the reference or prediction field.</p>
+              </div>
+              <div class="tool">
+                <code>generate_rmse_plot</code>
+                <p>RMSE-over-time plot, saved into the run folder.</p>
+              </div>
+            </div>
+          </li>
+
+          <li>
+            <div class="node group-card compare">
+              <div class="group-label"><span class="dot"></span><span>Registry &amp; Compare</span></div>
+              <div class="tool">
+                <code>list_experiments</code>
+                <p>Lists every registered run (id, status, initial condition, grid sizes).</p>
+              </div>
+              <div class="tool">
+                <code>compare_runs</code>
+                <p>Ranks ≥2 runs by one error metric; returns the best run_id.</p>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<div class="converge"></div>
+<div class="arrowhead"></div>
+
+<div class="storage-wrap">
+  <div class="node storage-node">
+    <h3>artifacts/ — experiment registry</h3>
+    <p><code style="font-family:ui-monospace,monospace;">runs/&lt;run_id&gt;/</code> →
+    config.json, manifest.json, data/reference.npz + prediction.npz,
+    plots/*.png, diagnostics/metrics.json</p>
+    <p style="margin-top:6px;"><code style="font-family:ui-monospace,monospace;">registry.jsonl</code>
+    (index of every run) · <code style="font-family:ui-monospace,monospace;">latest_run.txt</code>
+    (pointer to the newest completed run)</p>
+    <p class="storage-note">↕ Create writes a new run here; Diagnose and Registry &amp; Compare tools read from here.</p>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="item"><span class="swatch" style="background:var(--create);"></span>Create — runs new simulations</div>
+  <div class="item"><span class="swatch" style="background:var(--diagnose);"></span>Diagnose — measures error &amp; physics fidelity</div>
+  <div class="item"><span class="swatch" style="background:var(--compare);"></span>Registry &amp; Compare — finds and ranks past runs</div>
+</div>
+
+</body>
+</html>

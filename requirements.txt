@@ -1,0 +1,5 @@
+openai-agents==0.18.3
+pydantic==2.13.4
+numpy==2.5.1
+matplotlib==3.11.1
+python-dotenv==1.2.2
