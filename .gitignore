@@ -14,3 +14,5 @@ __pycache__/
 
 # Generated project outputs (fully reproducible via src/agent.py or src/experiment.py)
 artifacts/
+# Internal presentation (3M TechForum), not for publication
+TechForum_Presentation.pptx
